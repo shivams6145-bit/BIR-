@@ -1,0 +1,12 @@
+{
+  "name": "BIR",
+  "description": "BIR — All-in-One App for Shopping, Services, Doorstep Repairs, Local Market, Delivery, Resale & Rides.",
+  "requestFramePermissions": [
+    "geolocation",
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

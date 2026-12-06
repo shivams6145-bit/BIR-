@@ -1,0 +1,52 @@
+{
+  "entities": {
+    "SandboxAuthSession": {
+      "title": "SandboxAuthSession",
+      "description": "Isolated Firebase Sandbox Test Authentication verification record bound to a Firebase test user UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this sandbox verification record."
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "customer",
+            "service_provider",
+            "technician",
+            "worker",
+            "delivery_partner",
+            "seller",
+            "machine_owner",
+            "admin"
+          ],
+          "description": "BIR role selected during sandbox test authentication."
+        },
+        "mobile": {
+          "type": "string",
+          "description": "Test phone number (E.164 or 10-digit Indian format)."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["test"],
+          "description": "Always 'test' — live data is never stored in sandbox Firestore."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp of last sandbox auth verification."
+        }
+      },
+      "required": ["uid", "role", "mode", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/sandbox_sessions/{userId}": {
+      "schema": {
+        "$ref": "#/entities/SandboxAuthSession"
+      },
+      "description": "Per-UID Firebase Test Authentication verification documents (strictly owner-scoped, test-mode only)."
+    }
+  }
+}

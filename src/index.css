@@ -1,0 +1,171 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --bir-navy: #0b132b;
+    --bir-blue: #2563eb;
+    --bir-white: #ffffff;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 60 FPS GPU-composited micro-interactions (transform & opacity only) */
+.bir-press {
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease, box-shadow 200ms ease;
+  will-change: transform;
+}
+
+.bir-press:active {
+  transform: scale(0.97);
+}
+
+.bir-card-hover {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, box-shadow 220ms ease;
+}
+
+@media (hover: hover) {
+  .bir-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px -10px rgba(11, 19, 43, 0.14);
+  }
+  .dark .bir-card-hover:hover {
+    box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.55);
+  }
+}
+
+@keyframes birFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes birPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes birSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes birDrawerRight {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes birShimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.bir-animate-in {
+  animation: birFadeSlide 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bir-modal-in {
+  animation: birPopIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bir-sheet-in {
+  animation: birSheetUp 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bir-drawer-in {
+  animation: birDrawerRight 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bir-skeleton {
+  position: relative;
+  overflow: hidden;
+}
+
+.bir-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+  animation: birShimmer 1.35s ease-in-out infinite;
+  will-change: transform;
+}
+
+.dark .bir-skeleton::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(59, 130, 246, 0.16) 50%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .bir-press:active,
+  .bir-card-hover:hover {
+    transform: none !important;
+  }
+}

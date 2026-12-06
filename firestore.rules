@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: sandbox_sessions
+    // Document ID: {userId} (Firebase Auth UID)
+    // Fields:
+    //   - uid: string (required, immutable, matches auth.uid)
+    //   - role: string (required, one of allowed BIR test roles)
+    //   - mobile: string (optional, <= 20 chars)
+    //   - mode: string (required, strictly 'test')
+    //   - updatedAt: string (required, <= 40 chars)
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidSandboxRole(role) {
+      return role in [
+        'customer',
+        'service_provider',
+        'technician',
+        'worker',
+        'delivery_partner',
+        'seller',
+        'machine_owner',
+        'admin'
+      ];
+    }
+
+    function isValidSandboxSession(data, userId) {
+      return hasOnlyAllowedFields(['uid', 'role', 'mobile', 'mode', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.role is string
+        && isValidSandboxRole(data.role)
+        && data.mode is string
+        && data.mode == 'test'
+        && (!('mobile' in data) || (data.mobile is string && data.mobile.size() <= 20))
+        && data.updatedAt is string
+        && data.updatedAt.size() > 0
+        && data.updatedAt.size() <= 40;
+    }
+
+    // Read-only health check document for client SDK startup validation
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Strict owner-only Sandbox Auth verification state
+    match /sandbox_sessions/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidSandboxSession(request.resource.data, userId);
+      allow update: if isOwner(userId)
+        && isValidSandboxSession(request.resource.data, userId)
+        && request.resource.data.uid == resource.data.uid;
+      allow delete: if isOwner(userId);
+    }
+
+    // Default-deny catch-all rule
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
